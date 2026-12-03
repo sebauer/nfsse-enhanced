@@ -159,9 +159,9 @@ differently in executables without it.
   overtaken cars are recycled 19 segments behind you (was 20), for fewer visible
   pop-ins. (A tighter rear limit made traffic denser but suppressed the police
   car, which is placed 12-18 segments behind the player.)
-- More traffic: open-road races have 7 traffic cars instead of 6, and all 7 are
-  on the road at the same time (the original kept at most 4 of its 6 active).
-  7 is the maximum: the engine is laid out for 10 cars in total (player,
+- More traffic: up to 7 traffic cars on the road at the same time instead of 4
+  (+75%) in open-road races. The original has 6 traffic cars per race but keeps
+  at most 4 of them active; now there are 7, all active. 7 is the maximum: the engine is laid out for 10 cars in total (player,
   opponent, police, 7 traffic cars).
 - Cars switch to their low-poly model at twice the original distance (ahead:
   0x1900 -> 0x3200; mirror: 0xa00 -> 0x1400, hidden beyond 0x4200).
