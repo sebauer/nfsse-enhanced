@@ -9,8 +9,10 @@ const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.29.3/full/';
 importScripts(PYODIDE + 'pyodide.js');
 
 const SOURCES = ['patcher.py', 'web/webpatch.py'].concat(
-  ['cockpit', 'exe', 'ffn', 'fsh', 'hud', 'huff', 'layout', 'le', 'masks', 'qfs', 'stackfix',
-   'tickets', 'title', 'ui', 'version'].map(m => `nfsse/${m}.py`));
+  ['cockpit', 'exe', 'ffn', 'hud', 'layout', 'masks', 'stackfix', 'tickets', 'title', 'toolkit_path',
+   'ui', 'version'].map(m => `nfsse/${m}.py`),
+  // nfsse-toolkit (git submodule toolkit/); nfsse/toolkit_path.py finds them in /py/toolkit/nfsse
+  ['fsh', 'huff', 'le', 'qfs'].map(m => `toolkit/nfsse/${m}.py`));
 
 let py, api, plan;
 

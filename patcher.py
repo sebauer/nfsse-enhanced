@@ -6,6 +6,7 @@ hi-res executables and data files next to the originals (which stay untouched).
 """
 import argparse,hashlib,os,shlex,sys,time
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'nfsse'))
+import toolkit_path   # toolkit/nfsse (nfsse-toolkit: le, fsh, qfs, huff) on sys.path
 from ui import UI,clock
 from version import VERSION
 REPO='https://github.com/sebauer/nfsse-enhanced'
@@ -16,10 +17,10 @@ SHA_86='86f80829727fd311387a69c55613a3332de4a2df27a350502d9bce1d1011df6a'    # v
 VIDEO_BPP=0x607e6   # code 0x341e6: video player mode set 320x200, bpp 0 (=16, hicolor) in the CD EXE, 8 in 86f8
 
 RES={1024:('J',1024,768),1280:('K',1280,960)}   # tag, W, H (1280: VESA mode 0x22B, exe.build default)
-# draw=44 is the maximum (docs/EXE.md, "Draw distance above 28")
+# draw=44 is the maximum (toolkit/docs/EXE.md, "Draw distance above 28")
 VIEW={'extended':dict(lod=2,segs=80,cardepth=0x7fff0000,draw=44,near=12,detail=6,traffic=(50,6,13),traffic_cars=7,traffic_active=7),
       'original':dict(lod=1,segs=35,cardepth=None,draw=28,near=4,detail=None,traffic=None)}
-ANALOG={'fine':True,'original':False}   # high-resolution joystick steering (docs/EXE.md)
+ANALOG={'fine':True,'original':False}   # high-resolution joystick steering (toolkit/docs/EXE.md)
 LANG={'ENGLISH':('ART','DASH'),'GERMAN':('GART','GDASH')}   # (FRONTEND/<art>, SIMDATA/<dash>)
 
 class Refuse(Exception): pass

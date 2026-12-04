@@ -1,6 +1,7 @@
 """Ticket / warning full-screen images (TICKET*/WARN* ..H.QFS -> ..<tag>.QFS), Lanczos-scaled to W x H."""
 import sys,os,struct,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import toolkit_path   # toolkit/nfsse (le, fsh, qfs, huff) on sys.path
 import qfs,fsh
 from PIL import Image
 NAMES=['TICKETDH','TICKETRH','TICKEGDH','TICKEGRH','WARNDH','WARNRH','GWARNDH','GWARNRH']

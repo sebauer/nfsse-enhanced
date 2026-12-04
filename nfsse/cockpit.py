@@ -3,6 +3,7 @@ build the window blit masks."""
 import struct,sys,os,shutil,numpy as np
 from PIL import Image
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import toolkit_path   # toolkit/nfsse (le, fsh, qfs, huff) on sys.path
 import fsh, le
 from layout import L
 from scipy import ndimage as nd

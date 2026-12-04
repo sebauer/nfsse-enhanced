@@ -2,6 +2,7 @@
 from the same installation, white with black drop shadow like the original credits)."""
 import sys,os,struct,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import toolkit_path   # toolkit/nfsse (le, fsh, qfs, huff) on sys.path
 import qfs,fsh,ffn
 from version import VERSION
 TEXT='Enhanced Patch v{v} \xa92026 by github.com/sebauer'

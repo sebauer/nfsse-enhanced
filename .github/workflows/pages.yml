@@ -1,6 +1,6 @@
 # Browser patcher on GitHub Pages, deployed with each release tag v* (the nfsse-enh-web-patcher environment only
 # accepts v* tags; a manual run must be started on a tag). The site keeps the repository layout
-# (web/, nfsse/, patcher.py), because the page loads the Python sources relative to web/.
+# (web/, nfsse/, toolkit/nfsse/, patcher.py), because the page loads the Python sources relative to web/.
 # The root redirects to web/.
 name: Pages
 
@@ -26,12 +26,15 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}web/
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true   # toolkit/ = nfsse-toolkit (le, fsh, qfs, huff)
       - name: Build site
         run: |
-          mkdir -p site/nfsse
+          mkdir -p site/nfsse site/toolkit/nfsse
           cp -r web site/
           cp patcher.py site/
           cp nfsse/*.py site/nfsse/
+          cp toolkit/nfsse/*.py site/toolkit/nfsse/
           printf '<!doctype html><meta charset="utf-8"><title>NFS SE Enhanced</title><meta http-equiv="refresh" content="0; url=web/"><a href="web/">NFS SE Enhanced patcher</a>\n' > site/index.html
           find site -type f | sort
       - uses: actions/configure-pages@v5

@@ -3,6 +3,7 @@ HUD shapes stay at 1x and are spread over the wider screen using the 1024x768 la
 scaled to W x H via layout.L. Uses only the user's original archives."""
 import struct,sys,os,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import toolkit_path   # toolkit/nfsse (le, fsh, qfs, huff) on sys.path
 import fsh
 from layout import L
 # position delta of each shape in the 1024x768 reference layout (dx,dy); unlisted = (0,0)

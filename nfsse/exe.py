@@ -1,6 +1,7 @@
 """Generate a hi-res NFS SE executable (1024x768 layout scaled to W x H)."""
 import struct,os,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import toolkit_path   # toolkit/nfsse (le, fsh, qfs, huff) on sys.path
 import le, stackfix
 from layout import L
 def relocate_target(d,old_off,new_off,obj=4):
@@ -109,7 +110,7 @@ def relocate_range(d,lo,hi,new):
     return {t:relocate_target(d,t,new+t-lo) for t in T}
 # the engine is laid out for 10 cars at most (palette ranges 0x16ea0/0x16ec8/0x16ef0, shapes 0x693a4, the two
 # 10-entry tables read by 0x80ab0/0x80ad4, 20 list slots in a replay key frame): 7 traffic cars + player +
-# opponent + police. Tested in game, see docs/EXE.md "Car slots".
+# opponent + police. Tested in game, see toolkit/docs/EXE.md "Car slots".
 TRAFFIC_MAX=7
 AI_ARGS_ORIG=bytes.fromhex('8d44245c'+'50'+'8d442454'+'8d4c2478'+'50'+'8d44244c'+'8d542408'+'50'+'89fb'+'89f0')
 AI_ARGS_NEW=bytes.fromhex('8d442444'+'8d4818'+'51'+'8d480c'+'51'+'50'+'8d4830'+'8d5058'+'89fb'+'89f0'+'90909090')
@@ -168,7 +169,7 @@ def _link(items,base):
     return bytes(out),{k:v+base for k,v in pos.items()}
 ANALOG_CAVE=CAVE+0x80   # behind the 89 bytes of CAVE_CODE (extend_detail_table, disabled)
 def analog_steering(d,SRC):
-    """high-resolution joystick steering, live and in replays (option analog, docs/EXE.md).
+    """high-resolution joystick steering, live and in replays (option analog, toolkit/docs/EXE.md).
     The joystick reader 0x4e0b8 scales raw X to a step j = -32..31 (about 45 raw counts per step; 35 steps from
     the centre to the calibrated end, 3 of them dead zone) and 0x4853c maps the step to an angle through the
     table 0xc538 (T): orig(j) = T[j+1] for j >= 1, +T[0] for j = 0, -T[-j] for j < 0. Here the position inside
@@ -382,7 +383,7 @@ def build(orig_path,out_path,W=1280,H=960,tag='K',vesa=0x22B,steer=1,lod=1,segs=
             new=[hi]*(n-1)+[med]+[lo]*(28-n)+row[28:]   # entries 28..31 must stay 0 (crash otherwise)
             struct.pack_into('<32i',d,fo,*new)
         # scenery-object window: the engine drops ALL objects once more than 180 are active; the object
-        # vertex buffers (0x4f540 / 0x51f70) hold 900 vertices; 440 was chosen assuming 2 per object (emulation: about 4, see docs/EXE.md)
+        # vertex buffers (0x4f540 / 0x51f70) hold 900 vertices; 440 was chosen assuming 2 per object (emulation: about 4, see toolkit/docs/EXE.md)
         fo=cfo(0x597ee); assert struct.unpack_from('<I',d,fo)[0]==0xb4; struct.pack_into('<I',d,fo,440)
         grow_vbuf=True
     # traffic window (0x77f98): per player, from his segment s: spawn at s+front+rand(0..10), recycled outside
@@ -415,11 +416,11 @@ def build(orig_path,out_path,W=1280,H=960,tag='K',vesa=0x22B,steer=1,lod=1,segs=
     car_draw_segments(d,segs,cardepth)
     if detail or draw>28 or near>4: grow_track_vertex_buffers(d)
     if draw>28: log.append(('far_track',draw,hex(far_track(d,draw,SRC))))
-    # more traffic cars / more of them active at the same time (docs/EXE.md "Car slots")
+    # more traffic cars / more of them active at the same time (toolkit/docs/EXE.md "Car slots")
     if traffic_cars!=6: log.append(('more_traffic',traffic_cars)+tuple(hex(x) for x in more_traffic(d,traffic_cars,SRC)[:2]))
     if traffic_active!=4:
         assert 1<=traffic_active<=traffic_cars
-        raw(0x63fae,'c7403404000000','c74034%02x000000'%traffic_active)   # [0x7d2f0], see docs/EXE.md
+        raw(0x63fae,'c7403404000000','c74034%02x000000'%traffic_active)   # [0x7d2f0], see toolkit/docs/EXE.md
     # optional high-resolution joystick steering (stage 1: not stored in replays)
     if analog:
         nb,lab,n=analog_steering(d,SRC); log.append(('analog',hex(nb),hex(ANALOG_CAVE),n))

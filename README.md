@@ -118,7 +118,12 @@ distance and joystick steering, writes the new files next to the originals and p
 
 ### 🐍 From source
 
+Clone with the submodule: `toolkit/` is [nfsse-toolkit](https://github.com/sebauer/nfsse-toolkit) (the reverse-engineering docs and the
+shared Python modules `le`, `fsh`, `qfs`, `huff`, ...).
+
 ```
+git clone --recurse-submodules https://github.com/sebauer/nfsse-enhanced.git
+# or, in an existing clone: git submodule update --init
 python3 -m pip install -r requirements.txt
 python3 patcher.py                                       # asks for everything
 python3 patcher.py "<game folder>" -y                    # both resolutions, release options
@@ -131,8 +136,9 @@ Options: `--res 1024 1280`, `--steer 1..4` (keyboard steering factor, default 2)
 `--analog fine|original` (joystick/gamepad steering resolution; default fine),
 `-y` (no questions, defaults for options not given), `--jobs N` (parallel jobs, default half the
 CPU cores), `--out DIR` (write elsewhere, for testing). The patcher verifies `NFS.EXE` (both known
-variants, see `docs/EXE.md`), checks that the installation is complete, builds cockpits and the
-title screen for every installed language and prints the required DOSBox-X settings. Generating
+variants, see [`toolkit/docs/EXE.md`](https://github.com/sebauer/nfsse-toolkit/blob/main/docs/EXE.md)),
+checks that the installation is complete, builds cockpits and the title screen for every installed
+language and prints the required DOSBox-X settings. Generating
 both resolutions takes about 15 s on a 12-core machine (about 70 s with `--jobs 1`).
 
 ## 📋 Requirements
@@ -163,8 +169,9 @@ Everything else can stay at the DOSBox-X defaults; both resolutions work with th
 
 - [`docs/USER_README.txt`](docs/USER_README.txt): player documentation (installation, DOSBox-X
   settings, all changes)
-- [`docs/EXE.md`](docs/EXE.md): executable layout, every patch site, rejected experiments
-- [`docs/FORMATS.md`](docs/FORMATS.md): FSH, QFS, Huffman, BAMF, FNTF, directory layout
+- [nfsse-toolkit](https://github.com/sebauer/nfsse-toolkit) (submodule `toolkit/`), the single place for the technical documentation:
+  - [`docs/EXE.md`](https://github.com/sebauer/nfsse-toolkit/blob/main/docs/EXE.md): executable layout, every patch site, rejected experiments
+  - [`docs/FORMATS.md`](https://github.com/sebauer/nfsse-toolkit/blob/main/docs/FORMATS.md): FSH, QFS, Huffman, BAMF, FNTF, directory layout
 
 ## 🔧 How it works
 
@@ -180,14 +187,15 @@ next to them (the originals stay untouched):
 | `nfsse/tickets.py` | `SIMDATA/MISC/TICKET*/WARN*H.QFS` | `…J/K.QFS` |
 | `nfsse/title.py` | `FRONTEND/(G)ART/TITLE.QFS` + game font | `TITLEE.QFS` |
 
-Helpers: `fsh.py` (FSH archives), `qfs.py` (RefPack), `huff.py` (EA Huffman), `ffn.py`
-(fonts), `layout.py`, `le.py` (LE executable/fixups), `stackfix.py`.
+Helpers: `ffn.py` (fonts), `layout.py`, `stackfix.py`; from nfsse-toolkit (`toolkit/nfsse/`, put on
+the import path by `nfsse/toolkit_path.py`): `fsh.py` (FSH archives), `qfs.py` (RefPack), `huff.py`
+(EA Huffman), `le.py` (LE executable/fixups).
 
 `patcher.py` runs these generators as parallel jobs. The web patcher (`web/`) runs the same
 Python code unchanged in [Pyodide](https://pyodide.org) web workers.
 
 Runtime dependencies: Python 3, numpy, Pillow, scipy. `capstone` and `unicorn` are only used
-by the analysis helpers (`le.dis`, `emu.py`, `stackfix.regen`).
+by the analysis helpers (`le.dis`, the toolkit's `emu.py`, `stackfix.regen`).
 
 ## 🔭 Ideas for future development
 
@@ -195,7 +203,7 @@ by the analysis helpers (`le.dis`, `emu.py`, `stackfix.regen`).
 the original sprites like the cockpits. Not pursued for now: the engine only accepts object sprites
 up to 128×128 pixels, and the blocky ones that come close (palms, signs, lamp posts) are already
 that large, so a visible gain needs that limit raised deep in the renderer. Details in
-[`docs/FORMATS.md`](docs/FORMATS.md#track-texture-families-trackfmfam).
+[`toolkit/docs/FORMATS.md`](https://github.com/sebauer/nfsse-toolkit/blob/main/docs/FORMATS.md#track-texture-families-trackfmfam).
 
 ## ☕ Support
 
@@ -204,4 +212,5 @@ If the patch brings back some 1996 racing memories, you can
 
 ## 📄 License
 
-MIT (see `LICENSE`) for the code in this repository.
+MIT (see `LICENSE`) for the code in this repository. The submodule `toolkit/` is
+[nfsse-toolkit](https://github.com/sebauer/nfsse-toolkit) with its own licences (MIT for code, CC BY 4.0 for the docs).

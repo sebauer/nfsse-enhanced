@@ -2,6 +2,7 @@
 BAMF lists: per 64K bank, entries (src, dst&0xffff, len). Only the user's originals are read."""
 import struct,sys,os,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import toolkit_path   # toolkit/nfsse (le, fsh, qfs, huff) on sys.path
 import fsh
 from layout import L
 def parse(d,base=0):
