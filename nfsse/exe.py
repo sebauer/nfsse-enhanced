@@ -246,7 +246,7 @@ def analog_steering(d,SRC):
         ('L','sinv'),H('31c9'),
         ('L','sst'),H('8b7008'),H('89f3'),H('c1fb1f'),H('29de'),H('d1fe'),H('83e63f'),H('898cb0')+RING,
         ('L','sout'),H('5e595b'),('c',H('e9'),0x4918c),
-        # 0x49554 (a word is taken from a ring): take the entry with it, empty the ring slot
+        # 0x49554 (057d: 0x49558; a word is taken from a ring): take the entry with it, empty the ring slot
         ('L','con'),H('51'),H('31c9'),H('878c98')+RING,H('898a')+CUR,H('59'),H('01db01d88b580a'),H('c3'),
         # 0x494d0 entry: no current entry unless a word is really taken
         ('L','ent'),H('873424'),H('55'),H('c782')+CUR+I(0),H('833800'),H('ffe6'),
@@ -295,7 +295,8 @@ def analog_steering(d,SRC):
     put(0x48c10,'e8a3540000',rel(0xe8,0x48c10,'wrap'))
     for v in (0x4e174,0x4e1a4): put(v,'c1f8108944240c',rel(0xe8,v,'cap')+b'\x90\x90')
     put(0x49035,'e852010000',rel(0xe8,0x49035,'sto'))
-    put(0x49554,'01db01d88b580a',rel(0xe8,0x49554,'con')+b'\x90\x90')
+    cv=[v for v in (0x49554,0x49558) if d[le.cfo(v):le.cfo(v)+7]==bytes.fromhex('01db01d88b580a')]   # 057d: +4
+    assert len(cv)==1,cv; put(cv[0],'01db01d88b580a',rel(0xe8,cv[0],'con')+b'\x90\x90')
     put(0x494d0,'5655833800',rel(0xe8,0x494d0,'ent'))
     put(0x47c6d,'e84e120000',rel(0xe8,0x47c6d,'ini')); put(0x6388e,'e82d56feff',rel(0xe8,0x6388e,'ini'))
     put(0x5dc7d,'e8d6eeffff',rel(0xe8,0x5dc7d,'rep'))

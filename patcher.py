@@ -14,6 +14,8 @@ COFFEE='https://buymeacoffee.com/sebauer'
 
 SHA_CD='7d2104a9eae01ca7b74807ab66334e3ce806d7a9ca3057a9f886932533c6f815'    # CD NFS_DOS.EXE = clean install
 SHA_86='86f80829727fd311387a69c55613a3332de4a2df27a350502d9bce1d1011df6a'    # variant all in-game tests used
+SHA_57='057de87c3b7588dd10d25d34a3c572ecf5980100d71e7efb9ab0638697536186'    # DE/EN release: network code differs (toolkit/docs/EXE.md)
+SHA_57N='45e53d6efda31eb41509f21b909e1bc3067f690bc3f93c07081717201432f0f0'   # 057d with the video mode byte normalised
 VIDEO_BPP=0x607e6   # code 0x341e6: video player mode set 320x200, bpp 0 (=16, hicolor) in the CD EXE, 8 in 86f8
 
 RES={1024:('J',1024,768),1280:('K',1280,960)}   # tag, W, H (1280: VESA mode 0x22B, exe.build default)
@@ -39,14 +41,16 @@ def read_exe(game,keep_video):
     if not os.path.isfile(p): raise Refuse(f'{p} not found - is this the NFS SE game folder?')
     d=bytearray(open(p,'rb').read()); h=hashlib.sha256(d).hexdigest()
     if h==SHA_86: return bytes(d),'86f8 variant'
-    if h!=SHA_CD:
+    if h not in (SHA_CD,SHA_57):
         raise Refuse('NFS.EXE is not a supported version (sha256 '+h+').\n'
                      '  Supported: the DOS executable of the 1996 CD release (English/German). The Windows 95\n'
                      '  version (NFS_WIN.EXE) and other releases are not supported.')
-    if keep_video: return bytes(d),'CD original'
+    cd=h==SHA_CD
+    if keep_video: return bytes(d),'CD original' if cd else '057d variant (DE/EN release, network code differs)'
     assert d[VIDEO_BPP-1:VIDEO_BPP+1]==b'\x6a\x00'; d[VIDEO_BPP]=8
-    assert hashlib.sha256(d).hexdigest()==SHA_86
-    return bytes(d),'CD original (video mode byte normalised to the tested 86f8 variant)'
+    assert hashlib.sha256(d).hexdigest()==(SHA_86 if cd else SHA_57N)
+    return bytes(d),'CD original (video mode byte normalised to the tested 86f8 variant)' if cd else \
+        '057d variant (DE/EN release, network code differs; video mode byte normalised)'
 
 def cfg_language(game):
     try: words=open(os.path.join(game,'NFS.CFG'),'rb').read().decode('latin1').upper().split()
